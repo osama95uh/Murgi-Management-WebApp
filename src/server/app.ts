@@ -43,7 +43,9 @@ app.use('/api', async (_req, res, next) => {
     next();
   } catch (err) {
     console.error('Database initialization error:', err);
-    res.status(500).json({ error: 'Database connection failed' });
+    res.status(500).json({
+      error: 'Database connection failed. Verify DATABASE_URL uses the Supabase Pooler URI.',
+    });
   }
 });
 

@@ -3,11 +3,16 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import app from './src/server/app';
-import { ensureDatabaseReady } from './src/server/db';
 
 async function startServer() {
-  await ensureDatabaseReady();
-  const PORT = Number(process.env.PORT || 3000);
+  const portArgIdx = process.argv.indexOf('--port');
+  const cliPort = portArgIdx !== -1 ? Number(process.argv[portArgIdx + 1]) : NaN;
+  const PORT =
+    Number.isFinite(cliPort) && cliPort > 0
+      ? cliPort
+      : process.env.NODE_ENV === 'production'
+        ? Number(process.env.PORT || 3000)
+        : 3000;
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

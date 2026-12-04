@@ -9,7 +9,9 @@ import {
 import { AccountsView } from './components/AccountsView.tsx';
 import { FlocksView } from './components/FlocksView.tsx';
 import { IncubatorView } from './components/IncubatorView.tsx';
+import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { type ActiveTab, OverviewView } from './components/OverviewView.tsx';
+import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { SalesView } from './components/SalesView.tsx';
 import { type Lang, type TranslationKey, translations } from './i18n/translations.ts';
 import { farmApi } from './lib/api.ts';
@@ -208,6 +210,8 @@ export default function App() {
               English
             </button>
           </div>
+
+          <PWAInstallButton lang={lang} />
         </div>
       </aside>
 
@@ -224,7 +228,10 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="lg:hidden">
+              <PWAInstallButton lang={lang} compact />
+            </div>
             {/* Mobile language switcher */}
             <div className="lg:hidden inline-flex items-center p-0.5 bg-slate-100 rounded-lg">
               <button
@@ -463,6 +470,8 @@ export default function App() {
           );
         })}
       </nav>
+
+      <OfflineIndicator lang={lang} />
 
       {/* Non-intrusive Toast Notification */}
       {toast && (

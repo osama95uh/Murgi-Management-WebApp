@@ -44,8 +44,8 @@ const globalDbState = globalThis as unknown as {
 };
 
 export function isPostgresEnabled(): boolean {
-  const url = process.env.DATABASE_URL;
-  return typeof url === 'string' && url.trim().length > 0;
+  const url = process.env.DATABASE_URL?.trim() ?? '';
+  return url.startsWith('postgres://') || url.startsWith('postgresql://');
 }
 
 function toPgPlaceholders(sql: string): string {
@@ -58,13 +58,18 @@ function getPgPool(): InstanceType<typeof Pool> {
     const connectionString = (process.env.DATABASE_URL ?? '').trim();
     const isLocal =
       connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
-    globalDbState.__khamaarPgPool = new Pool({
+    const pool = new Pool({
       connectionString,
       max: 3,
       idleTimeoutMillis: 10000,
-      connectionTimeoutMillis: 10000,
+      connectionTimeoutMillis: 8000,
+      keepAlive: true,
       ssl: isLocal ? false : { rejectUnauthorized: false },
     });
+    pool.on('error', (err) => {
+      console.error('PostgreSQL pool background error:', err.message);
+    });
+    globalDbState.__khamaarPgPool = pool;
   }
   return globalDbState.__khamaarPgPool;
 }
